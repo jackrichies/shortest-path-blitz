@@ -98,8 +98,11 @@ def main():
                     dist[v] = nd
                     push(heap, (nd, v))
 
+    # Grader convention: input <id>.in -> output <id>.out. Writing the input
+    # filename would leave the scorer with "no output, fails the case".
+    case_id = name[:-3] if name.endswith(".in") else name
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, name), "w") as f:
+    with open(os.path.join(out_dir, case_id + ".out"), "w") as f:
         f.write("\n".join(map(str, ans)))
         f.write("\n")
 
