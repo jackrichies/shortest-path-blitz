@@ -55,8 +55,7 @@ def main():
                 lst.append(qi)
 
     ans = [-1] * q
-    dist = [0] * n
-    seen = [0] * n
+    dist = [INF] * n
     tmark = [0] * n
     token = 0
 
@@ -76,8 +75,14 @@ def main():
         if not adj[s]:
             continue  # nothing reachable from s; the rest stay -1
 
+        # Touched-list reset (P1): dist holds INF for untouched nodes, so the
+        # relax check is a single comparison; nodes touched this source are
+        # reset to INF afterwards. No `seen` array, no per-relax check.
+        # `touched` only records FIRST touches (dist[v] == INF), so the
+        # reset loop is O(distinct nodes), not O(improving relaxations).
+        touched = []
         dist[s] = 0
-        seen[s] = token
+        touched.append(s)
         heap = [(0, s)]
         push = heappush
         pop = heappop
@@ -93,10 +98,13 @@ def main():
                     break
             for v, w in adj[u]:
                 nd = d + w
-                if seen[v] != token or nd < dist[v]:
-                    seen[v] = token
+                if nd < dist[v]:
+                    if dist[v] == INF:
+                        touched.append(v)
                     dist[v] = nd
                     push(heap, (nd, v))
+        for v in touched:
+            dist[v] = INF
 
     # Grader convention: input <id>.in -> output <id>.out. Writing the input
     # filename would leave the scorer with "no output, fails the case".
