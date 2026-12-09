@@ -57,18 +57,21 @@ def main():
     ans = [-1] * q
     dist = [0] * n
     seen = [0] * n
+    tmark = [0] * n
     token = 0
 
     for s, tmap in by_src.items():
         token += 1
-        pending = {}
+        targets = {}
         for t, qilist in tmap.items():
             if t == s:
                 for qi in qilist:
                     ans[qi] = 0
             else:
-                pending[t] = qilist
-        if not pending:
+                targets[t] = qilist
+                tmark[t] = token
+        remaining = len(targets)
+        if not remaining:
             continue
         if not adj[s]:
             continue  # nothing reachable from s; the rest stay -1
@@ -78,14 +81,12 @@ def main():
         heap = [(0, s)]
         push = heappush
         pop = heappop
-        remaining = len(pending)
         while heap and remaining:
             d, u = pop(heap)
-            if d != dist[u] or seen[u] != token:
+            if d != dist[u]:
                 continue
-            qilist = pending.pop(u, None)
-            if qilist is not None:
-                for qi in qilist:
+            if tmark[u] == token:
+                for qi in targets[u]:
                     ans[qi] = d
                 remaining -= 1
                 if not remaining:
